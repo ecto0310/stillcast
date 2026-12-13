@@ -16,7 +16,9 @@
     "check": "pnpm run types && tsc --noEmit",
     "test": "node --test --test-isolation=none test/*.test.ts",
     "test:media": "node scripts/verify-media.ts",
-    "benchmark": "node scripts/benchmark.ts"
+    "benchmark": "node scripts/benchmark.ts",
+    "build:client": "node scripts/build-client.ts",
+    "pretest": "pnpm run build:client"
   },
   "devDependencies": {
     "wrangler": "4.173.1",

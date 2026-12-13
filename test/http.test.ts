@@ -13,6 +13,7 @@ const endpoint = `https://cast.example.com/video.mp4?${new URLSearchParams({ url
 function harness() {
   const counts = { fetch: 0 }, pending: Promise<unknown>[] = [], store = new MemoryStore();
   const services: Services = {
+    script: "console.log('generator');",
     /**
      * 固定PNGを返して取得回数を記録します。
      * @return テスト用PNGのHTTPレスポンス
@@ -83,10 +84,19 @@ test("routes and methods reject bad input before downloading any image", async (
   assert.equal(h.counts.fetch, 0);
 });
 
+test("home and script are served with CSP and never fetch an image", async () => {
+  const h = harness(), home = await h.run("https://cast.example.com/");
+  assert.equal(home.status, 200); assert.match(home.headers.get("Content-Type")!, /text\/html/);
+  assert.match(home.headers.get("Content-Security-Policy")!, /style-src 'unsafe-inline' https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/bootstrap\/5\.3\.9\/css\/bootstrap\.min\.css;/);
+  assert.match(await home.text(), /最大16 MiB・900万画素/);
+  const script = await h.run("https://cast.example.com/generator.js");
+  assert.equal(await script.text(), h.services.script); assert.equal(h.counts.fetch, 0);
+});
+
 test("concurrent cache misses receive a retryable response and failures release the conversion slot", async () => {
   let release!: () => void, started!: () => void, calls = 0, active = 0, maximum = 0;
   const blocked = new Promise<void>((resolve) => { release = resolve; }), ready = new Promise<void>((resolve) => { started = resolve; });
-  const app = new Application({
+  const app = new Application({ script: "",
     /**
      * 最初の画像取得を保留し、同時実行数を観測します。
      * @return テスト用レスポンス

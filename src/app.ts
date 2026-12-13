@@ -3,14 +3,16 @@ import { COMMON_HEADERS, videoResponse } from "./http.ts";
 import { decodeImage } from "./images/index.ts";
 import { checkSize } from "./images/geometry.ts";
 import type { Bytes, Execution, FetchImage, Store, WebpDecoder } from "./model.ts";
-import { CACHE_SECONDS, OUTPUT_DEFAULT, VIDEO_BYTES } from "./settings.ts";
+import { BOOTSTRAP_URL, CACHE_SECONDS, OUTPUT_DEFAULT, VIDEO_BYTES } from "./settings.ts";
 import { downloadImage, imageUrl } from "./source.ts";
 import { readLimited } from "./streams.ts";
+import { homePage } from "./ui/page.ts";
 import { encodeVideo } from "./video/index.ts";
 
 export interface Services {
   fetch: FetchImage;
   webp?: WebpDecoder;
+  script: string;
 }
 
 export class Application {
@@ -18,7 +20,7 @@ export class Application {
   private converting = false;
   /**
    * HTTP処理と画像変換で使用する依存処理を設定します。
-   * @param services 画像取得・WebPデコード
+   * @param services 画像取得・WebPデコード・画面スクリプト
    * @return アプリケーションのインスタンス
    */
   constructor(services: Services) { this.services = services; }
@@ -67,7 +69,7 @@ export class Application {
     } finally { this.converting = false; }
   }
   /**
-   * MP4のリクエストを処理します。
+   * トップページ・スクリプト・MP4のリクエストを処理します。
    * @param request 受信したHTTPリクエスト
    * @param env Wranglerから生成した環境変数
    * @param execution レスポンス後の処理登録先
@@ -80,6 +82,13 @@ export class Application {
         "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Allow-Headers": "Range" } });
       if (!["GET", "HEAD"].includes(request.method)) return new Response("Method not allowed\n", { status: 405, headers: { ...COMMON_HEADERS, Allow: "GET, HEAD, OPTIONS" } });
       const url = new URL(request.url), allowlist = env.ALLOWED_IMAGE_HOSTS ?? "";
+      if (url.pathname === "/") return new Response(request.method === "HEAD" ? null : homePage(allowlist), { headers: {
+        ...COMMON_HEADERS, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": `default-src 'none'; script-src 'self'; style-src 'unsafe-inline' ${BOOTSTRAP_URL}; img-src data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
+      } });
+      if (url.pathname === "/generator.js") return new Response(request.method === "HEAD" ? null : this.services.script, { headers: {
+        ...COMMON_HEADERS, "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store",
+      } });
       if (url.pathname !== "/video.mp4") throw new HttpError(404, "Not found");
       for (const name of url.searchParams.keys()) {
         if (!["url", "size"].includes(name) || url.searchParams.getAll(name).length !== 1) throw new HttpError(400, "Unknown or duplicate query parameter");
