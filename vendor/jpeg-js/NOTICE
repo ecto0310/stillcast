@@ -1,0 +1,8 @@
+JPEG decoder based on jpeg-js v0.4.4.
+Source: https://github.com/jpeg-js/jpeg-js/blob/v0.4.4/lib/decoder.js
+Copyright 2011 notmasteryet and jpeg-js contributors.
+Licensed under Apache-2.0; see LICENSE.
+Modified to export the existing Decoder constructor for bounded-size output.
+Removed unused browser loading, top-level decode and allocation-reporting APIs.
+Unused JPEG comments and JFIF metadata are skipped instead of being retained.
+The decoding implementation is otherwise unchanged.
