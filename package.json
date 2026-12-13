@@ -18,7 +18,9 @@
     "test:media": "node scripts/verify-media.ts",
     "benchmark": "node scripts/benchmark.ts",
     "build:client": "node scripts/build-client.ts",
-    "pretest": "pnpm run build:client"
+    "pretest": "pnpm run build:client",
+    "release:check": "node scripts/release.ts check",
+    "release:package": "node scripts/release.ts package"
   },
   "devDependencies": {
     "wrangler": "4.173.1",
