@@ -14,7 +14,9 @@
     "build": "wrangler deploy --dry-run --outdir dist/worker",
     "types": "wrangler types --include-runtime=false --strict-vars=false",
     "check": "pnpm run types && tsc --noEmit",
-    "test": "node --test --test-isolation=none test/*.test.ts"
+    "test": "node --test --test-isolation=none test/*.test.ts",
+    "test:media": "node scripts/verify-media.ts",
+    "benchmark": "node scripts/benchmark.ts"
   },
   "devDependencies": {
     "wrangler": "4.173.1",

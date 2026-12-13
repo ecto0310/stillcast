@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createWebpDecoder } from "../src/images/webp-codec.ts";
 import { decodeImage } from "../src/images/index.ts";
+import { encodeVideo } from "../src/video/index.ts";
 import { INPUT_BYTES } from "../src/settings.ts";
 
 const wasm = new WebAssembly.Module(readFileSync(new URL("../node_modules/@jsquash/webp/codec/dec/webp_dec.wasm", import.meta.url)));
@@ -17,6 +18,7 @@ for (const name of ["lossy", "lossless", "alpha"]) {
     if (name === "lossy") for (let at = 0; at < 16; at += 4) {
       assert.ok(image.data[at] >= 245 && image.data[at + 1] <= 10 && image.data[at + 2] <= 10); assert.equal(image.data[at + 3], 255);
     }
+    assert.equal(new TextDecoder().decode(encodeVideo(image).subarray(4,8)), "ftyp");
     await assert.rejects(webp(bytes.subarray(0,20)));
     assert.equal((await webp(bytes)).width, 2);
   });
