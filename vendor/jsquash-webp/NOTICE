@@ -1,0 +1,6 @@
+@jsquash/webp v1.5.0 (bundled from its npm package without modifications).
+Source: https://registry.npmjs.org/@jsquash/webp/-/webp-1.5.0.tgz
+Copyright 2020 Google Inc.; Copyright 2023 jamsinclair.
+Licensed under Apache-2.0; see LICENSE.
+The WebP codec includes libwebp, Copyright (c) 2010, Google Inc.
+See COPYING for the libwebp license.
