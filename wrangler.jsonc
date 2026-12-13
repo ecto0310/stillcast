@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stillcast",
+  "main": "src/index.ts",
+  "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true }],
+  "compatibility_date": "2026-12-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 },
+  "vars": {
+    // 空の場合は許可リスト制限を行わず、指定する場合は完全一致のホスト名をカンマで区切ります。
+    "ALLOWED_IMAGE_HOSTS": ""
+  }
+}

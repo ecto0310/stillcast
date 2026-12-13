@@ -1,0 +1,11 @@
+saveExact: true
+engineStrict: true
+pmOnFail: error
+enablePrePostScripts: true
+strictDepBuilds: true
+allowBuilds:
+  esbuild@0.28.2: true
+  workerd@1.20261208.1: true
+  fsevents@2.3.3: false
+overrides:
+  wasm-feature-detect: 1.8.0

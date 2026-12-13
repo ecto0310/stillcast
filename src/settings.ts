@@ -1,0 +1,11 @@
+export const INPUT_BYTES = 16 * 1024 * 1024;
+export const INPUT_PIXELS = 9_000_000;
+export const JPEG_MEMORY_MIB = 80;
+export const OUTPUT_MIN = 16;
+export const OUTPUT_MAX = 1280;
+export const OUTPUT_DEFAULT = 640;
+export const VIDEO_SECONDS = 6;
+export const CACHE_SECONDS = 3600;
+export const VIDEO_BYTES = 4 * 1024 * 1024;
+export const BOOTSTRAP_URL = "https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/css/bootstrap.min.css";
+export const BOOTSTRAP_INTEGRITY = "sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX";
